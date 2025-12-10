@@ -940,12 +940,26 @@ func (c *sipOutbound) attemptInvite(ctx context.Context, callID sip.CallIDHeader
 		req.AppendHeader(h)
 	}
 
-	c.log.Debugw("sending outbound INVITE", "source", req.Source(), "destination", req.Destination())
 	tx, err := c.c.sipCli.TransactionRequest(req)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer tx.Terminate()
+
+	// Log source/destination info after transport layer has set the source
+	via := req.Via()
+	var viaPort int
+	var viaHost string
+	if via != nil {
+		viaPort = via.Port
+		viaHost = via.Host
+	}
+	c.log.Debugw("sending outbound INVITE",
+		"source", req.Source(),
+		"destination", req.Destination(),
+		"viaHost", viaHost,
+		"viaPort", viaPort,
+	)
 
 	resp, err := sipResponse(ctx, tx, c.c.closing.Watch(), setState)
 	return req, resp, err
