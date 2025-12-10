@@ -130,6 +130,7 @@ func (c *Client) Start(agent *sipgo.UserAgent, sc *ServiceConfig) error {
 	var err error
 	c.sipCli, err = c.getSipClient(agent,
 		sipgo.WithClientHostname(c.sconf.SignalingIP.String()),
+		sipgo.WithClientPort(5060), // Use port 5060 for outbound TCP source port
 		sipgo.WithClientLogger(slog.New(logger.ToSlogHandler(c.log))),
 	)
 	if err != nil {
